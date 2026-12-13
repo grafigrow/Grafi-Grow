@@ -25,13 +25,14 @@
 
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; overflow-x: clip; max-width: 100%; }
 
 body {
   font-family: 'Inter', sans-serif;
   background: var(--bg-primary);
   color: var(--text-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   line-height: 1.7;
 }
 
@@ -195,6 +196,7 @@ a { text-decoration: none; color: inherit; }
 .section {
   position: relative; z-index: 1;
   padding: 100px 32px; max-width: 1280px; margin: 0 auto;
+  overflow-x: clip;
 }
 .section-label {
   display: inline-flex; align-items: center; gap: 8px;
@@ -588,10 +590,18 @@ a { text-decoration: none; color: inherit; }
   .hero-stats { gap: 32px; }
 }
 @media (max-width: 640px) {
-  .section { padding: 64px 20px; }
-  .hero { padding: 100px 20px 60px; }
+  .nav-inner { padding: 0 16px; }
+  .section { padding: 64px 16px; }
+  .hero { padding: 100px 16px 60px; }
+  .hero-stats { gap: 20px; }
   .cards-grid, .courses-grid, .services-grid { grid-template-columns: 1fr; }
-  .hero-btns { flex-direction: column; align-items: center; }
+  .hero-btns { flex-direction: column; align-items: stretch; width: 100%; }
+  .hero-btns a, .hero-btns button { justify-content: center; }
+  .contact-cta-box { padding: 28px 20px; }
+  .fab-stack { bottom: 16px; right: 16px; gap: 10px; }
+  .fab-item { width: 46px; height: 46px; }
+  .fab-blog, .fab-community { width: auto; padding: 0 14px; font-size: 0.78rem; }
+  .reveal-left, .reveal-right { transform: translateY(30px); }
 }
 
 #courses, #services {
