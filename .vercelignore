@@ -1,0 +1,6 @@
+# Keep internal brand notes and git metadata out of public Vercel deployments
+about us.txt
+.git/
+*.bak
+.env
+.env.*
