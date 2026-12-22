@@ -1,809 +1,784 @@
-/* ===== GrafiGrow — Annotation & Segmentation Portal Interactive Script ===== */
+/* ==========================================================================
+   GrafiGrow Studio — Computer Vision Data Annotation Portal Script
+   Clean, dependency-free, accessible interactive logic
+   ========================================================================== */
+
 document.addEventListener('DOMContentLoaded', () => {
 
   // =========================================================================
-  // 1. DAILY PROOFS & DELIVERABLES DATABASE (ORGANIZED BY REAL PROJECTS)
+  // 1. REAL PRODUCTION SAMPLES FOR THE TOP WORKSPACE INSPECTOR
   // =========================================================================
-  const DAILY_PROOFS = [
-    // --- 1. ARCHITECTURAL CAD & FLOOR PLANS (cad) ---
-    {
-      id: 'proof-cad-1',
+  const WORKSPACE_SAMPLES = {
+    dental: {
       type: 'image',
-      category: 'cad',
-      title: 'Architectural CAD Floor Plan Vectorization',
-      description: 'Multi-floor CAD blueprint vectorization. Delineates load-bearing walls, partitions, door swing radiuses, and window openings with sub-pixel rectangle precision.',
-      date: 'Batch #79-02 • CAD QA',
-      tool: 'CVAT • Wall Rectangles & Partitions',
-      accuracy: '99.9% Vector Adherence',
-      instances: '122 structural objects / frame',
-      imageSrc: '/proofs/proof_cad_floorplan.png'
+      src: '/proofs/proof_medical_dental_radiography.png',
+      alt: 'CVAT workspace showing dental radiography tooth and enamel polygon segmentation',
+      title: 'Dental Radiography — Tooth & Enamel Polygon Segmentation',
+      desc: 'Manual multi-vertex polygon tracing separating tooth enamel from underlying dentin on grayscale X-ray sequences. Sensitive project metadata redacted for confidentiality.',
+      tool: 'CVAT · Manual Polygon Shapes',
+      schema: 'COCO JSON · CVAT XML · DICOM Masks',
+      qa: 'Senior review + edge-case escalation'
     },
-    {
-      id: 'proof-cad-2',
+    'video-track': {
       type: 'image',
-      category: 'cad',
-      title: 'Commercial Office Blueprint Icon & Symbol Recognition',
-      description: 'Automated detection and labeling of commercial floor plan icons: L-shaped desks, workstations, conference seating, doors, and structural pillars.',
-      date: 'IconRecognition Suite #28',
-      tool: 'CVAT • Blueprint Symbol Detection',
-      accuracy: '99.8% Icon Precision',
-      instances: '41 detected symbols / sheet',
-      imageSrc: '/proofs/proof_cad_symbols.png'
+      src: '/proofs/proof_agri_spotsprayer.png',
+      alt: 'CVAT temporal video object tracking across sequential agricultural frames',
+      title: 'Temporal Video Tracking — Persistent Frame-to-Frame IDs',
+      desc: 'Continuous rectangle track interpolation across moving camera video sequences (AVI feed), maintaining consistent instance IDs across frames for robotic actuation.',
+      tool: 'CVAT · Temporal Rectangle Tracks',
+      schema: 'MOTS · COCO · YOLO Tracking',
+      qa: 'Track ID continuity + senior QA audit'
     },
-    {
-      id: 'proof-cad-3',
+    wafer: {
       type: 'image',
-      category: 'cad',
-      title: 'Complete Architectural Room Boundary & Area Indexing',
-      description: 'Full architectural room boundaries, area square-meter indexing (177.0 m²), boundary lines, construction notes, and scale calibration (1:100 / 1:200).',
-      date: 'CAD Enterprise Deliverable',
-      tool: 'CVAT & Roboflow • Multi-Engine CAD',
-      accuracy: 'Sub-Millimeter Scale SLA',
-      instances: 'Multi-Room Vector Sheets',
-      imageSrc: '/proofs/proof_cad_showcase.jpg'
+      src: '/proofs/proof_industrial_wafer_pores.png',
+      alt: 'CVAT high-density micro-polygon segmentation of 327 semiconductor wafer pores and rails',
+      title: 'Microscopic Surface Inspection — 327 Dense Micro-Polygons',
+      desc: 'High-density micro-polygon contouring delineating material rails and hundreds of sub-micron pore defects in a single 4K surface scan.',
+      tool: 'CVAT · High-Density Polygon Masking',
+      schema: 'COCO JSON · Binary Raster Masks',
+      qa: 'Magnified vertex review + QA checklist'
     },
-
-    // --- 2. SPORTS AI & POSE ESTIMATION (sports) ---
-    {
-      id: 'proof-sports-1',
+    pose: {
       type: 'image',
-      category: 'sports',
-      title: 'Olympic Wrestling 17-Point Skeletal Pose Estimation',
-      description: 'High-speed grappling and combat sports motion tracking. 17-point skeletal joints (ankles, knees, hips, shoulders, elbows, wrists) with anonymized facial landmarks.',
-      date: 'SportsBiomechanics #399',
-      tool: 'CVAT • Skeletal Keypoint Tracking',
-      accuracy: '99.7% Keypoint Locality',
-      instances: 'Athletic Motion Frames',
-      imageSrc: '/proofs/proof_sports_wrestling_pose.png'
+      src: '/proofs/proof_sports_wrestling_pose.png',
+      alt: 'CVAT 17-point skeletal pose estimation on wrestling frames with faces blurred',
+      title: 'Biomechanical Skeletal Pose — 17-Point Keypoint Rig',
+      desc: 'Multi-subject skeletal keypoint tracking across fast-moving grappling frames with occluded joint flags and facial regions anonymized.',
+      tool: 'CVAT · Skeletal Keypoint Rig',
+      schema: 'COCO Keypoints · Custom JSON',
+      qa: 'Anatomical joint placement verification'
     },
-    {
-      id: 'proof-sports-2',
-      type: 'image',
-      category: 'sports',
-      title: 'Golf Ball Spin & Launch Trajectory Multi-Point Tracking',
-      description: 'Sub-pixel landmark tracking on high-speed monochrome camera feeds (1,000+ fps) capturing golf ball dimple spin velocity and launch angles for launch monitors.',
-      date: 'Golf Track Analytics #14',
-      tool: 'CVAT • Multi-Point Landmark Shape',
-      accuracy: '0.02px Landmark Variance',
-      instances: '106 dimple tracking points',
-      imageSrc: '/proofs/proof_sports_golf_spin.png'
-    },
-    {
-      id: 'proof-sports-3',
-      type: 'image',
-      category: 'sports',
-      title: 'Broadcast Sports AI: Football Player & Ball Bounding Boxes',
-      description: 'Tactical match analysis bounding boxes delineating home/away team players, match referees, and ball tracking across broadcast television feeds.',
-      date: 'Premier League Analytics #03',
-      tool: 'Roboflow • Real-Time Broadcast Tracking',
-      accuracy: '99.6% Detection Precision',
-      instances: '12 track IDs / frame',
-      imageSrc: '/proofs/proof_sports_football_tracking.png'
-    },
-
-    // --- 3. SMART AGRICULTURE & ROBOTICS (agri) ---
-    {
-      id: 'proof-agri-1',
-      type: 'image',
-      category: 'agri',
-      title: 'Autonomous SpotSprayer Robotic Crop Seedling Tracking',
-      description: 'High-speed video tracking of crop seedlings (Salat) across temporal camera frames for autonomous agricultural robots with micro-dose precision spray nozzles.',
-      date: 'SpotSprayer Production #60',
-      tool: 'CVAT • Temporal Video Tracking',
-      accuracy: '99.8% Spray Target Fit',
-      instances: 'Robotic Weeding Sequences',
-      imageSrc: '/proofs/proof_agri_spotsprayer.png'
-    },
-    {
-      id: 'proof-agri-2',
-      type: 'image',
-      category: 'agri',
-      title: 'Greenhouse Floral Blossom & Fruit Yield Counting',
-      description: 'Dense automated botanical classification and counting: Bud, Flower, Open bud, and Plant across high-resolution greenhouse canopies for yield forecasting.',
-      date: 'Botany Harvest Calibration #12',
-      tool: 'Roboflow • Multi-Class Dense Detection',
-      accuracy: '99.5% Counting Recall',
-      instances: '400+ blossoms / frame',
-      imageSrc: '/proofs/proof_agri_horticulture_counting.jpg'
-    },
-    {
-      id: 'proof-agri-3',
+    'live-video': {
       type: 'video',
-      category: 'agri',
-      title: 'Agricultural Plant Phenotyping & Drone VOS Tracking',
-      description: 'Multi-frame video object segmentation tracking plant leaf area index, blights, and fruiting bodies across temporal drone sequences with permanent ID persistence.',
-      date: 'Drone Agro Batch #44',
-      tool: 'CVAT • Video Object Segmentation',
-      accuracy: '94% Yield Prediction',
-      instances: 'Temporal Drone Sequences',
-      videoId: '754iZGwEEmg',
-      thumbnail: 'https://img.youtube.com/vi/754iZGwEEmg/hqdefault.jpg'
-    },
+      src: '/proofs/proof_video_traffic_surveillance.mp4',
+      poster: '/proofs/proof_auto_traffic_surveillance.jpg',
+      alt: 'Unedited Supervisely screen recording showing multi-attribute vehicle and occlusion tagging',
+      title: 'Live Workflow Recording — Multi-Attribute & Occlusion Tagging',
+      desc: 'Unedited screen recording inside Supervisely demonstrating bounding box placement, vehicle classification, occlusion attribute flags, and job submission.',
+      tool: 'Supervisely · Live Production Session',
+      schema: 'Supervisely JSON · COCO · YOLO',
+      qa: 'Real-time attribute & occlusion checks'
+    }
+  };
 
-    // --- 4. MEDICAL AI & CLINICAL DIAGNOSTICS (medical) ---
+  // =========================================================================
+  // 2. VERIFIED PRODUCTION PROOFS DATABASE (100% REAL ASSETS ONLY)
+  // =========================================================================
+  const PRODUCTION_PROOFS = [
+    // Medical & Biometrics
     {
-      id: 'proof-med-1',
+      id: 'med-dental',
       type: 'image',
       category: 'medical',
-      title: 'Dental Radiography Sub-Pixel Tooth & Enamel Polygon Masking',
-      description: 'Meticulous sub-pixel polygon boundary delineation separating tooth enamel from underlying dentin and root structures from dental X-ray sequences for diagnostic models.',
-      date: 'Dental AI Batch #164',
-      tool: 'CVAT • DICOM & X-Ray Segmentation',
-      accuracy: '99.6% Boundary Fidelity',
-      instances: 'Enamel & Tooth Polygon Masks',
-      imageSrc: '/proofs/proof_medical_dental_radiography.png'
+      title: 'Dental Radiography — Tooth & Enamel Polygons',
+      description: 'Sub-pixel polygon boundaries separating tooth enamel from dentin and root contours on grayscale dental X-ray frames.',
+      tool: 'CVAT',
+      task: 'Instance Polygons',
+      density: 'Multi-class dental anatomy',
+      src: '/proofs/proof_medical_dental_radiography.png'
     },
     {
-      id: 'proof-med-2',
+      id: 'bio-adult',
       type: 'image',
       category: 'medical',
-      title: 'Medical AI Cell Nuclei Segmentation Benchmark',
-      description: 'Histology benchmark with sub-micron contour tracing and double-doctor consensus audits for clinical AI oncology diagnostic models.',
-      date: 'Histology Benchmark #103',
-      tool: 'CVAT • Multi-Class Polygon',
-      accuracy: '99.88% Consistency',
-      instances: '8,500 nuclei masks',
-      imageSrc: '/proofs/proof_benchmark_medical.png'
+      title: 'Adult Full-Body Anatomical Contour Segmentation',
+      description: 'Fine 21-class anatomical body-part polygon segmentation for sizing and posture modeling, with facial identity anonymized.',
+      tool: 'Roboflow',
+      task: 'Multi-Part Polygons',
+      density: '21 anatomical classes',
+      src: '/proofs/proof_biometric_adult_measurement.png'
     },
     {
-      id: 'proof-med-3',
-      type: 'video',
+      id: 'bio-child',
+      type: 'image',
       category: 'medical',
-      title: 'Dental Radiography Sub-Pixel Polygon Masking QA Stream',
-      description: 'Meticulous polygon boundary delineation of dental anomalies (cavities, root canals, bone loss) from X-ray DICOM sequences for clinical AI diagnostic models.',
-      date: 'Clinical Radiography Log',
-      tool: 'CVAT • Polygons & Bounding Boxes',
-      accuracy: '99.6% IoU',
-      instances: '14,200 structures',
-      videoId: 'wr3GlzDz-9c',
-      thumbnail: 'https://img.youtube.com/vi/wr3GlzDz-9c/hqdefault.jpg'
+      title: 'Pediatric Anthropometric Silhouette Masking',
+      description: 'Multi-segment anatomical contouring (head, neck, chest, hips, limbs, feet) with strict facial anonymization for growth measurement AI.',
+      tool: 'Roboflow',
+      task: 'Anatomical Segmentation',
+      density: '21 body-part classes',
+      src: '/proofs/proof_biometric_child_measurement.png'
     },
 
-    // --- 5. AUTOMOTIVE & TRAFFIC SURVEILLANCE (auto) ---
+    // Industrial & Micro
     {
-      id: 'proof-auto-1',
-      type: 'image',
-      category: 'auto',
-      title: 'Ferrari Supercar Rim, Windshield & Window Polygon Masking',
-      description: 'Sub-pixel curvature fitting for Ferrari 488 rims, front windshield, and aerodynamic side glazing. Sanitized for automotive configurator & ADAS datasets.',
-      date: 'Automotive Studio #304',
-      tool: 'CVAT • Sub-Pixel Polygon Masks',
-      accuracy: '99.9% Curvature Adherence',
-      instances: 'Multi-Class Automotive Parts',
-      imageSrc: '/proofs/proof_auto_supercar_ferrari.png'
-    },
-    {
-      id: 'proof-auto-2',
-      type: 'image',
-      category: 'auto',
-      title: 'Tesla Model 3 Aero Rim & Panoramic Glass Segmentation',
-      description: 'High-precision polygon segmentation on Tesla Model 3 exterior components: aero rims, multi-pane glass roof, and side quarter windows for automated manufacturing QA.',
-      date: 'EV Production #319',
-      tool: 'CVAT • Polygon & Contour QA',
-      accuracy: '99.85% Mask Accuracy',
-      instances: 'Aero Rims & Panoramic Glass',
-      imageSrc: '/proofs/proof_auto_tesla_segmentation.png'
-    },
-    {
-      id: 'proof-auto-3',
-      type: 'image',
-      category: 'auto',
-      title: 'Night-Vision Traffic Surveillance & Severe Occlusion Tagging',
-      description: 'High-density urban traffic surveillance annotation. Multimodal metadata labeling (Car/Truck/Van, Occlusion: True, Rain/Greyscale) with sanitized GPS.',
-      date: 'Urban Traffic 20K Dataset',
-      tool: 'Supervisely • Surveillance Metadata Suite',
-      accuracy: '99.7% Occlusion Tagging SLA',
-      instances: 'Vehicles, Trucks & Vans',
-      imageSrc: '/proofs/proof_auto_traffic_surveillance.jpg'
-    },
-    {
-      id: 'proof-auto-4',
-      type: 'image',
-      category: 'auto',
-      title: 'Cityscapes Urban Autonomous Driving Polygon Benchmark',
-      description: 'Cityscapes VOS standard multi-class polygon masking displaying multi-clip video task assignment, automated pre-label ingestion, and sub-second queuing.',
-      date: 'Production Batch #104',
-      tool: 'EgoScale • CVAT Cloud Core',
-      accuracy: '99.92% IoU Pass',
-      instances: '4,850 video segments',
-      imageSrc: '/proofs/proof_benchmark_autonomous.png'
-    },
-
-    // --- 6. HUMAN BIOMETRICS & SIZING AI (biometrics) ---
-    {
-      id: 'proof-bio-1',
-      type: 'image',
-      category: 'biometrics',
-      title: 'Pediatric Full-Body Anthropometric Pose Segmentation',
-      description: 'Multi-segment anatomical contouring (chest, head, hips, foot, lower leg, neck) for pediatric sizing, biometric growth analysis, and posture evaluation. Facial region blurred for privacy.',
-      date: 'Anthropometric Batch #14',
-      tool: 'Roboflow • Multi-Segment Polygon Masking',
-      accuracy: '99.8% Anatomical Alignment',
-      instances: '21 segmented anatomical parts',
-      imageSrc: '/proofs/proof_biometric_child_measurement.png'
-    },
-    {
-      id: 'proof-bio-2',
-      type: 'image',
-      category: 'biometrics',
-      title: 'Adult Biometric Sizing & Virtual Try-On Modeling',
-      description: 'Fine polygon masking for 3D digital apparel sizing and virtual fitting rooms. Traces body contours under varied garments with sub-pixel silhouette boundary isolation.',
-      date: 'Virtual Try-On Batch #01',
-      tool: 'Roboflow • 3D Fit & Sizing Segmentation',
-      accuracy: '99.9% Contour Fit',
-      instances: 'Full Sizing Schema (21 Classes)',
-      imageSrc: '/proofs/proof_biometric_adult_measurement.png'
-    },
-
-    // --- 7. DOCUMENT AI & SCIENTIFIC OCR (document) ---
-    {
-      id: 'proof-doc-1',
-      type: 'image',
-      category: 'document',
-      title: 'Academic CVPR Research Paper Complex Layout & Formula Parsing',
-      description: 'Dense bounding box parsing for LLM training and multimodal document retrieval. Isolates Title, Authors, Abstract, Section Headings, Sub-Headings, Paragraphs, Inline Math, Standalone LaTeX formulas, and Figure Captions.',
-      date: 'Scientific Paper Layout #01',
-      tool: 'Document AI • Multi-Class Layout Suite',
-      accuracy: '99.9% Layout Parsing SLA',
-      instances: 'Title, Math, Headings, Captions',
-      imageSrc: '/proofs/proof_document_cvpr_parsing.png'
-    },
-
-    // --- 8. E-COMMERCE, RETAIL & HOSPITALITY (ecommerce) ---
-    {
-      id: 'proof-ecom-1',
-      type: 'image',
-      category: 'ecommerce',
-      title: 'Interior Design Furniture & Room Layout Polygon Segmentation',
-      description: 'Pixel-level furniture polygon segmentation for AR catalog preview, interior staging, and retail e-commerce engines. Tight boundary fitting around textured corner sofas and tables.',
-      date: 'Furniture Catalog #13',
-      tool: 'Roboflow • Multi-Class Polygon Masking',
-      accuracy: '99.8% Pixel Adherence',
-      instances: 'Sofas, Tables, Chairs, Stools',
-      imageSrc: '/proofs/proof_ecommerce_furniture.png'
-    },
-    {
-      id: 'proof-ecom-2',
-      type: 'image',
-      category: 'ecommerce',
-      title: 'Trading Card Booster Pack & Collectibles Bounding Box QA',
-      description: 'Automated retail grading and collectibles identification. High-precision bounding boxes for booster pack packaging, scale weight verification, and blister pack inventory counting.',
-      date: 'Collectibles Pack #1313',
-      tool: 'CVAT • Retail Object Detection',
-      accuracy: '99.9% Packaging Boundary',
-      instances: 'Booster Pack Detection',
-      imageSrc: '/proofs/proof_retail_pokemon_pack.png'
-    },
-    {
-      id: 'proof-ecom-3',
-      type: 'video_local',
-      category: 'ecommerce',
-      title: 'Vacation Rental & Hospitality Amenity Audit (Video Screen Record)',
-      description: 'Live screen recording of hotel room amenity auditing. Automated inspection of vacation rental turnover compliance (remotes, robes, bath towels, accent pillows).',
-      date: 'Hospitality Audit Sprint',
-      tool: 'Roboflow • Hospitality AI Suite',
-      accuracy: '99.8% Amenity Detection',
-      instances: 'Remotes, Robes, Towels, Pillows',
-      videoSrc: '/proofs/proof_video_hotel_audit.mp4',
-      thumbnail: '/proofs/proof_ecommerce_furniture.png'
-    },
-
-    // --- 9. INDUSTRIAL DEFECT QA & MATERIAL SCIENCE (industrial) ---
-    {
-      id: 'proof-ind-1',
+      id: 'ind-wafer',
       type: 'image',
       category: 'industrial',
-      title: 'Microscopic Wafer Pore & Semiconductor Structural Defect QA',
-      description: 'Dense micro-polygon defect detection on 4K semiconductor wafer cross-sections. Delineates material rails and hundreds of sub-micron pore vacancies invisible to standard optical inspection.',
-      date: 'Wafer Defect QA #15',
-      tool: 'CVAT • 4K Surface Micro-Masking',
-      accuracy: '99.7% Sub-Pixel IoU',
-      instances: '327 micro-defects & material rails',
-      imageSrc: '/proofs/proof_industrial_wafer_pores.png'
+      title: 'Semiconductor Wafer Micro-Pore & Rail Masking',
+      description: 'Dense polygon delineation isolating material rails and hundreds of sub-micron pores across 4K cross-sectional scans.',
+      tool: 'CVAT',
+      task: 'Micro-Polygon QA',
+      density: '327 objects / frame',
+      src: '/proofs/proof_industrial_wafer_pores.png'
     },
     {
-      id: 'proof-ind-2',
+      id: 'ind-electrode',
       type: 'image',
       category: 'industrial',
-      title: 'Industrial Micro-Electrode Radiographic Defect Contouring',
-      description: 'High-density polygon contouring on industrial radiographic scans. Delineates micro-electrodes and classifies acceptable (io) vs non-compliant (nio) structural defects with sanitized filepaths.',
-      date: 'Industrial Radiography Sprint',
-      tool: 'LabelMe • EfficientSAM Integration',
-      accuracy: '99.85% Defect Classification',
-      instances: 'Sub-Micron Radiographic Contours',
-      imageSrc: '/proofs/proof_industrial_micro_electrode.png'
+      title: 'Micro-Electrode Radiographic Defect Contouring',
+      description: 'Radiographic polygon contouring at 634% zoom classifying compliant vs. defective micro-electrode geometries using LabelMe and EfficientSAM.',
+      tool: 'LabelMe · EfficientSAM',
+      task: 'Defect Classification',
+      density: 'High-zoom micro-contours',
+      src: '/proofs/proof_industrial_micro_electrode.png'
     },
+
+    // Live Screen Recordings (Local MP4 — Zero External Ads/Tracking)
     {
-      id: 'proof-ind-3',
-      type: 'image',
-      category: 'industrial',
-      title: 'Industrial Micro-PCB Solder Defect QA Benchmark',
-      description: 'High-resolution 4K surface scan defect detection. Micro-polygon delineation with zero false negatives for automated manufacturing QA.',
-      date: 'Production Batch #102',
-      tool: 'CVAT • Micro-Surface Defect',
-      accuracy: '99.96% Defect Fit',
-      instances: '12,400 joints',
-      imageSrc: '/proofs/proof_benchmark_industrial.png'
-    },
-    {
-      id: 'proof-ind-4',
+      id: 'vid-traffic',
       type: 'video',
-      category: 'industrial',
-      title: 'Micro-Electrode Precision Robotic Mapping (Video Log)',
-      description: 'High-density semantic segmentation for robotic pick-and-place assembly. Accurately maps irregular micro-electrodes distorted by glare and solder artifacts.',
-      date: 'Daily Production Batch',
-      tool: 'Labelme • Anaconda • Semantic',
-      accuracy: '99.8% Pick Accuracy',
-      instances: '15,000+ frames',
-      videoId: '2zqnXJDFbuw',
-      thumbnail: 'https://img.youtube.com/vi/2zqnXJDFbuw/hqdefault.jpg'
-    },
-
-    // --- 10. SCREEN RECORDINGS & PRODUCTION SESSIONS (video) ---
-    {
-      id: 'proof-v-pokemon',
-      type: 'video_local',
-      category: 'ecommerce',
-      title: 'Collectibles Packaging CVAT Live Annotation Session (5 min)',
-      description: 'Unedited 5-minute production screen recording of a senior annotator completing tight bounding boxes, frame scrubbing, and QA validation inside CVAT.',
-      date: 'CVAT Session #1756811',
-      tool: 'CVAT • 5-Minute Production Recording',
-      accuracy: '100% Real-Time QA',
-      instances: 'Continuous Video Stream',
-      videoSrc: '/proofs/proof_video_pokemon_qa.mp4',
-      thumbnail: '/proofs/proof_retail_pokemon_pack.png'
-    },
-    {
-      id: 'proof-v-traffic',
-      type: 'video_local',
       category: 'auto',
-      title: 'Urban Surveillance Multi-Vehicle Occlusion Tagging (Supervisely)',
-      description: 'Complete live workflow recording showing multi-attribute vehicle tagging, occlusion checkboxes, weather tagging, and submit job pipeline inside Supervisely.',
-      date: 'Supervisely Sprint #58422',
-      tool: 'Supervisely • Surveillance Workflow Recording',
-      accuracy: '99.7% Attribution Accuracy',
-      instances: 'Continuous Workflow Stream',
+      title: 'Surveillance Multi-Attribute Occlusion Tagging (Screen Record)',
+      description: 'Unedited Supervisely workflow recording showing bounding boxes, vehicle type classification, occlusion flags, and submission pipeline.',
+      tool: 'Supervisely',
+      task: 'Live Screen Record',
+      density: 'Continuous workflow stream',
       videoSrc: '/proofs/proof_video_traffic_surveillance.mp4',
       thumbnail: '/proofs/proof_auto_traffic_surveillance.jpg'
     },
     {
-      id: 'proof-v-activelearning',
+      id: 'vid-hotel',
       type: 'video',
+      category: 'retail',
+      title: 'Hospitality Room Amenity Audit Workflow (Screen Record)',
+      description: 'Live screen recording inside Roboflow inspecting and labeling interior hospitality items (towels, robes, pillows, remotes) for turnover QA.',
+      tool: 'Roboflow',
+      task: 'Live Screen Record',
+      density: 'Multi-class room audit',
+      videoSrc: '/proofs/proof_video_hotel_audit.mp4',
+      thumbnail: '/proofs/proof_ecommerce_furniture.png'
+    },
+    {
+      id: 'vid-cvat-session',
+      type: 'video',
+      category: 'retail',
+      title: 'CVAT High-Speed Bounding Box QA Session (Screen Record)',
+      description: 'Unedited 5-minute CVAT annotation session demonstrating rapid frame scrubbing, tight box adjustments, and verification discipline.',
+      tool: 'CVAT',
+      task: 'Live Screen Record',
+      density: '5-minute live session',
+      videoSrc: '/proofs/proof_video_pokemon_qa.mp4',
+      thumbnail: '/proofs/proof_retail_pokemon_pack.png'
+    },
+
+    // Automotive & Traffic
+    {
+      id: 'auto-ferrari',
+      type: 'image',
       category: 'auto',
-      title: 'Human-in-the-Loop Active Learning QA Loop (Video)',
-      description: 'Automated flagging of low-confidence model boundaries followed by senior human-in-the-loop micro-refinement, cutting false positives by 45%.',
-      date: 'Production Sprint QA',
-      tool: 'Custom Automated Scripts • Active Learning',
-      accuracy: '45% Lower FP Rate',
-      instances: 'Continuous Ingestion',
-      videoId: 'xudGp0fGm5w',
-      thumbnail: 'https://img.youtube.com/vi/xudGp0fGm5w/hqdefault.jpg'
+      title: 'Automotive Exterior Curvature & Glazing Polygons',
+      description: 'Tight curved polygon masks delineating windshield, side windows, and multi-spoke rims for automotive computer vision pipelines.',
+      tool: 'CVAT',
+      task: 'Curved Polygons',
+      density: 'Windshield, windows, rims',
+      src: '/proofs/proof_auto_supercar_ferrari.png'
+    },
+    {
+      id: 'auto-tesla',
+      type: 'image',
+      category: 'auto',
+      title: 'EV Glass Roof, Side Window & Aero Rim Segmentation',
+      description: 'Manual multi-vertex polygon refinement on electric vehicle exterior glass panels and wheels inside CVAT.',
+      tool: 'CVAT',
+      task: 'Instance Polygons',
+      density: 'Multi-part exterior masks',
+      src: '/proofs/proof_auto_tesla_segmentation.png'
+    },
+    {
+      id: 'auto-surveillance',
+      type: 'image',
+      category: 'auto',
+      title: 'Night-Vision Traffic Occlusion & Attribute Labeling',
+      description: 'Grayscale surveillance frames annotated with vehicle classes (Car, Truck) and explicit occlusion state attributes.',
+      tool: 'Supervisely',
+      task: 'Boxes + Attributes',
+      density: 'Occlusion & weather tags',
+      src: '/proofs/proof_auto_traffic_surveillance.jpg'
+    },
+
+    // Sports & Pose
+    {
+      id: 'sports-wrestling',
+      type: 'image',
+      category: 'sports',
+      title: 'Olympic Wrestling — 17-Point Skeletal Pose Tracking',
+      description: 'Biomechanical joint tracking across dynamic grappling frames with consistent skeleton topology and blurred faces.',
+      tool: 'CVAT',
+      task: 'Skeletal Keypoints',
+      density: '17-point multi-person rig',
+      src: '/proofs/proof_sports_wrestling_pose.png'
+    },
+    {
+      id: 'sports-golf',
+      type: 'image',
+      category: 'sports',
+      title: 'High-Speed Monochrome Golf Ball Landmark Tracking',
+      description: 'Dense multi-point landmark annotation on high-speed camera captures used for ball spin and launch-angle estimation.',
+      tool: 'CVAT',
+      task: 'Multi-Point Landmarks',
+      density: '106 points / composite frame',
+      src: '/proofs/proof_sports_golf_spin.png'
+    },
+    {
+      id: 'sports-football',
+      type: 'image',
+      category: 'sports',
+      title: 'Broadcast Football Player, Referee & Ball Detection',
+      description: 'Multi-class detection separating players, match referees, and small fast-moving ball instances across broadcast footage.',
+      tool: 'Roboflow',
+      task: 'Object Detection',
+      density: '12 labeled instances / frame',
+      src: '/proofs/proof_sports_football_tracking.png'
+    },
+
+    // Smart Agriculture & Robotics
+    {
+      id: 'agri-spotsprayer',
+      type: 'image',
+      category: 'agri',
+      title: 'Autonomous SpotSprayer Crop Seedling Video Tracking',
+      description: 'Temporal rectangle tracking across moving agricultural robot video feeds to guide precision micro-dose spraying.',
+      tool: 'CVAT',
+      task: 'Temporal Video Track',
+      density: 'Multi-frame track IDs',
+      src: '/proofs/proof_agri_spotsprayer.png'
+    },
+    {
+      id: 'agri-horticulture',
+      type: 'image',
+      category: 'agri',
+      title: 'Greenhouse Canopy Blossom & Bud Counting',
+      description: 'Dense multi-class detection classifying Bud, Flower, Open bud, and Plant across overlapping botanical canopies.',
+      tool: 'Roboflow',
+      task: 'Dense Object Counting',
+      density: '100+ blossoms / frame',
+      src: '/proofs/proof_agri_horticulture_counting.jpg'
+    },
+
+    // CAD & Document AI
+    {
+      id: 'cad-floorplan',
+      type: 'image',
+      category: 'cad',
+      title: 'Architectural CAD Floor Plan Wall & Opening Vectorization',
+      description: 'Multi-sheet blueprint annotation delineating load-bearing walls, partitions, and door/window openings inside CVAT.',
+      tool: 'CVAT',
+      task: 'Blueprint Vectorization',
+      density: '122 structural objects / sheet',
+      src: '/proofs/proof_cad_floorplan.png'
+    },
+    {
+      id: 'cad-symbols',
+      type: 'image',
+      category: 'cad',
+      title: 'Commercial Blueprint Furniture & Door-Swing Recognition',
+      description: 'Targeted detection of architectural plan symbols including L-shaped workstations, door swing arcs, and cubicle blocks.',
+      tool: 'CVAT',
+      task: 'Symbol Detection',
+      density: '41 symbols / sheet',
+      src: '/proofs/proof_cad_symbols.png'
+    },
+    {
+      id: 'doc-cvpr',
+      type: 'image',
+      category: 'cad',
+      title: 'Scientific Paper Layout & Inline Math Region Parsing',
+      description: 'Structured Document AI region annotation isolating titles, authors, headings, paragraphs, figures, captions, and inline formulas.',
+      tool: 'Document AI Suite',
+      task: 'Layout Parsing',
+      density: 'Multi-region academic OCR',
+      src: '/proofs/proof_document_cvpr_parsing.png'
+    },
+
+    // Retail & Interior
+    {
+      id: 'retail-furniture',
+      type: 'image',
+      category: 'retail',
+      title: 'Interior Furniture Tight Polygon Segmentation',
+      description: 'Clean silhouette polygon masking on corner sofas, chairs, and coffee tables for AR staging and interior catalog models.',
+      tool: 'Roboflow',
+      task: 'Instance Polygons',
+      density: 'Multi-class interior scene',
+      src: '/proofs/proof_ecommerce_furniture.png'
+    },
+    {
+      id: 'retail-pack',
+      type: 'image',
+      category: 'retail',
+      title: 'Retail Packaging Tight Bounding Box QA',
+      description: 'Consistent packaging boundary delineation for automated retail inventory and collectible grading systems.',
+      tool: 'CVAT',
+      task: 'Bounding Boxes',
+      density: 'Tight edge alignment',
+      src: '/proofs/proof_retail_pokemon_pack.png'
     }
   ];
 
   // =========================================================================
-  // 2. RENDER PROOFS & FILTERING (WITH ZERO MIX-UP)
+  // 3. NAVBAR SCROLL STATE, ACTIVE LINK & MOBILE DRAWER (FIXED!)
+  // =========================================================================
+  const siteNav = document.getElementById('siteNav');
+  const navToggle = document.getElementById('navToggle');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+
+  function setDrawerOpen(isOpen) {
+    if (!navToggle || !mobileDrawer) return;
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+    mobileDrawer.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+
+  if (navToggle && mobileDrawer) {
+    navToggle.addEventListener('click', () => {
+      const currentlyOpen = navToggle.getAttribute('aria-expanded') === 'true';
+      setDrawerOpen(!currentlyOpen);
+    });
+
+    mobileDrawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setDrawerOpen(false));
+    });
+  }
+
+  // Close mobile drawer automatically if viewport widens to desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1160 && mobileDrawer && mobileDrawer.classList.contains('open')) {
+      setDrawerOpen(false);
+    }
+  });
+
+  // Scroll header elevation & active section highlight
+  const sections = Array.from(document.querySelectorAll('main section[id]'));
+  const desktopLinks = document.querySelectorAll('#desktopNavLinks a');
+  let scrollTicking = false;
+
+  function onScroll() {
+    if (siteNav) {
+      siteNav.classList.toggle('scrolled', window.scrollY > 24);
+    }
+    let activeId = '';
+    const viewportMid = window.scrollY + Math.min(260, window.innerHeight * 0.35);
+    sections.forEach(sec => {
+      if (viewportMid >= sec.offsetTop) {
+        activeId = sec.id;
+      }
+    });
+    // Ensure bottom-most section activates when scrolled to the page bottom
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40 && sections.length) {
+      activeId = sections[sections.length - 1].id;
+    }
+    desktopLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === `#${activeId}`);
+    });
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      requestAnimationFrame(() => {
+        onScroll();
+        scrollTicking = false;
+      });
+      scrollTicking = true;
+    }
+  }, { passive: true });
+  onScroll();
+
+  // =========================================================================
+  // 4. INTERACTIVE WORKSPACE INSPECTOR + 2.5x PRECISION LOUPE
+  // =========================================================================
+  const inspectorTabs = document.querySelectorAll('#inspectorTabs .inspector-tab');
+  const inspectorViewport = document.getElementById('inspectorViewport');
+  const inspectorImg = document.getElementById('inspectorImg');
+  const inspectorVideo = document.getElementById('inspectorVideo');
+  const inspectorLoupe = document.getElementById('inspectorLoupe');
+  const loupeToggleBtn = document.getElementById('loupeToggleBtn');
+  const inspectorExpandBtn = document.getElementById('inspectorExpandBtn');
+
+  const inspectorTitle = document.getElementById('inspectorTitle');
+  const inspectorDesc = document.getElementById('inspectorDesc');
+  const inspectorTool = document.getElementById('inspectorTool');
+  const inspectorSchema = document.getElementById('inspectorSchema');
+  const inspectorQa = document.getElementById('inspectorQa');
+
+  let activeSampleKey = 'dental';
+  let loupeEnabled = false;
+
+  function disableLoupe() {
+    loupeEnabled = false;
+    if (loupeToggleBtn) {
+      loupeToggleBtn.classList.remove('active');
+      loupeToggleBtn.setAttribute('aria-pressed', 'false');
+    }
+    if (inspectorViewport) inspectorViewport.classList.remove('loupe-active');
+    if (inspectorLoupe) inspectorLoupe.classList.remove('visible');
+  }
+
+  function loadInspectorSample(key) {
+    const sample = WORKSPACE_SAMPLES[key];
+    if (!sample) return;
+    activeSampleKey = key;
+
+    inspectorTabs.forEach(tab => {
+      const isMatch = tab.getAttribute('data-sample') === key;
+      tab.classList.toggle('active', isMatch);
+      tab.setAttribute('aria-selected', String(isMatch));
+    });
+
+    if (inspectorTitle) inspectorTitle.textContent = sample.title;
+    if (inspectorDesc) inspectorDesc.textContent = sample.desc;
+    if (inspectorTool) inspectorTool.textContent = sample.tool;
+    if (inspectorSchema) inspectorSchema.textContent = sample.schema;
+    if (inspectorQa) inspectorQa.textContent = sample.qa;
+
+    if (sample.type === 'video') {
+      disableLoupe();
+      if (loupeToggleBtn) loupeToggleBtn.style.display = 'none';
+      if (inspectorImg) inspectorImg.style.display = 'none';
+      if (inspectorVideo) {
+        inspectorVideo.style.display = 'block';
+        inspectorVideo.poster = sample.poster || '';
+        if (inspectorVideo.getAttribute('data-src') !== sample.src) {
+          inspectorVideo.src = sample.src;
+          inspectorVideo.setAttribute('data-src', sample.src);
+        }
+      }
+    } else {
+      if (loupeToggleBtn) loupeToggleBtn.style.display = '';
+      if (inspectorVideo) {
+        inspectorVideo.pause();
+        inspectorVideo.style.display = 'none';
+      }
+      if (inspectorImg) {
+        inspectorImg.style.display = 'block';
+        inspectorImg.src = sample.src;
+        inspectorImg.alt = sample.alt;
+      }
+      if (inspectorLoupe) {
+        inspectorLoupe.style.backgroundImage = `url('${sample.src}')`;
+      }
+    }
+  }
+
+  inspectorTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      loadInspectorSample(tab.getAttribute('data-sample'));
+    });
+  });
+
+  if (loupeToggleBtn) {
+    loupeToggleBtn.addEventListener('click', () => {
+      if (WORKSPACE_SAMPLES[activeSampleKey].type === 'video') return;
+      loupeEnabled = !loupeEnabled;
+      loupeToggleBtn.classList.toggle('active', loupeEnabled);
+      loupeToggleBtn.setAttribute('aria-pressed', String(loupeEnabled));
+      if (inspectorViewport) inspectorViewport.classList.toggle('loupe-active', loupeEnabled);
+      if (!loupeEnabled && inspectorLoupe) {
+        inspectorLoupe.classList.remove('visible');
+      } else if (inspectorLoupe && inspectorImg) {
+        inspectorLoupe.style.backgroundImage = `url('${inspectorImg.src}')`;
+      }
+    });
+  }
+
+  if (inspectorViewport && inspectorImg && inspectorLoupe) {
+    const zoomFactor = 2.5;
+
+    inspectorViewport.addEventListener('mousemove', e => {
+      if (!loupeEnabled || WORKSPACE_SAMPLES[activeSampleKey].type === 'video') return;
+      const imgRect = inspectorImg.getBoundingClientRect();
+      const vpRect = inspectorViewport.getBoundingClientRect();
+
+      // Compute rendered image content box inside object-fit: contain
+      const natW = inspectorImg.naturalWidth || imgRect.width;
+      const natH = inspectorImg.naturalHeight || imgRect.height;
+      const scale = Math.min(imgRect.width / natW, imgRect.height / natH);
+      const renderedW = natW * scale;
+      const renderedH = natH * scale;
+      const offsetX = imgRect.left + (imgRect.width - renderedW) / 2;
+      const offsetY = imgRect.top + (imgRect.height - renderedH) / 2;
+
+      const relX = e.clientX - offsetX;
+      const relY = e.clientY - offsetY;
+
+      if (relX < 0 || relY < 0 || relX > renderedW || relY > renderedH) {
+        inspectorLoupe.classList.remove('visible');
+        return;
+      }
+
+      const loupeSize = 210;
+      const half = loupeSize / 2;
+      const left = e.clientX - vpRect.left - half;
+      const top = e.clientY - vpRect.top - half;
+
+      inspectorLoupe.style.left = `${left}px`;
+      inspectorLoupe.style.top = `${top}px`;
+      inspectorLoupe.style.backgroundImage = `url('${inspectorImg.src}')`;
+      inspectorLoupe.style.backgroundSize = `${renderedW * zoomFactor}px ${renderedH * zoomFactor}px`;
+      inspectorLoupe.style.backgroundPosition = `${-(relX * zoomFactor - half)}px ${-(relY * zoomFactor - half)}px`;
+      inspectorLoupe.classList.add('visible');
+    });
+
+    inspectorViewport.addEventListener('mouseleave', () => {
+      inspectorLoupe.classList.remove('visible');
+    });
+  }
+
+  if (inspectorExpandBtn) {
+    inspectorExpandBtn.addEventListener('click', () => {
+      const sample = WORKSPACE_SAMPLES[activeSampleKey];
+      if (!sample) return;
+      if (sample.type === 'video') {
+        openVideoModal(sample.title, sample.src);
+      } else {
+        openLightbox({
+          title: sample.title,
+          description: sample.desc,
+          tool: sample.tool,
+          task: sample.schema,
+          density: sample.qa,
+          src: sample.src
+        });
+      }
+    });
+  }
+
+  // =========================================================================
+  // 5. FILTERABLE PRODUCTION PROOFS GALLERY (DYNAMIC EXACT COUNTS)
   // =========================================================================
   const proofsGrid = document.getElementById('proofsGrid');
-  const filterBtns = document.querySelectorAll('.filter-btn');
+  const filterBtns = document.querySelectorAll('#proofFilterBar .filter-btn');
+
+  function getFilteredProofs(filter) {
+    if (filter === 'all') return PRODUCTION_PROOFS;
+    if (filter === 'video') return PRODUCTION_PROOFS.filter(item => item.type === 'video');
+    return PRODUCTION_PROOFS.filter(item => item.category === filter);
+  }
+
+  // Populate accurate counts on every filter pill automatically
+  document.querySelectorAll('[data-count-for]').forEach(span => {
+    const key = span.getAttribute('data-count-for');
+    span.textContent = `(${getFilteredProofs(key).length})`;
+  });
 
   function renderProofs(filter = 'all') {
     if (!proofsGrid) return;
+    const items = getFilteredProofs(filter);
     proofsGrid.innerHTML = '';
 
-    const filtered = DAILY_PROOFS.filter(item => {
-      if (filter === 'all') return true;
-      if (filter === 'video') return item.type === 'video' || item.type === 'video_local';
-      return item.category === filter;
-    });
+    items.forEach(item => {
+      const isVideo = item.type === 'video';
+      const imgSrc = isVideo ? item.thumbnail : item.src;
 
-    filtered.forEach((item, index) => {
-      const card = document.createElement('div');
-      card.className = `proof-card reveal reveal-scale reveal-delay-${(index % 4) + 1}`;
-      card.setAttribute('data-id', item.id);
-
-      const isVideo = item.type === 'video' || item.type === 'video_local';
-      const mediaSrc = isVideo ? (item.thumbnail || item.imageSrc) : item.imageSrc;
-      const typeLabel = isVideo ? 'Live Screen Record' : 'Workspace Screenshot';
-      const typeClass = isVideo ? 'video' : '';
+      const card = document.createElement('article');
+      card.className = 'proof-card';
 
       card.innerHTML = `
-        <div class="proof-media-wrapper" data-action="${isVideo ? 'play-video' : 'zoom-image'}" data-item-id="${item.id}">
-          <img src="${mediaSrc}" alt="${item.title}" loading="lazy">
-          <div class="proof-badge-date">
-            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            ${item.date}
-          </div>
-          <div class="proof-badge-type ${typeClass}">${typeLabel}</div>
-          <div class="${isVideo ? 'media-play-overlay' : 'media-zoom-overlay'}">
-            ${isVideo 
-              ? `<div class="play-circle"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>`
-              : `<div class="play-circle" style="background:rgba(255,255,255,0.2);"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>`
-            }
-          </div>
-        </div>
-        <div class="proof-content">
-          <h4>${item.title}</h4>
-          <p>${item.description}</p>
-          <div class="proof-meta-row">
-            <span class="proof-tool">${item.tool}</span>
-            <span class="proof-accuracy">
-              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-              ${item.accuracy}
+        <button class="proof-thumb-btn" type="button" data-proof-id="${item.id}" aria-label="${isVideo ? 'Play screen recording' : 'Inspect workspace screenshot'}: ${item.title}">
+          <img src="${imgSrc}" alt="${item.title}" loading="lazy">
+          <span class="proof-kind-badge ${isVideo ? 'is-video' : ''}">
+            ${isVideo ? 'MP4 · Screen Record' : `${item.tool}`}
+          </span>
+          <span class="proof-hover-cue" aria-hidden="true">
+            <span class="cue-pill">
+              ${isVideo
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> Play Recording'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Inspect Full Size'
+              }
             </span>
+          </span>
+        </button>
+        <div class="proof-body">
+          <h3>${item.title}</h3>
+          <p>${item.description}</p>
+          <div class="proof-footer">
+            <span>${item.tool}</span>
+            <span class="proof-task-tag">${item.task}</span>
           </div>
         </div>
       `;
+
       proofsGrid.appendChild(card);
-
-      // Trigger visibility so newly filtered items never stay hidden at opacity: 0
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          card.classList.add('visible');
-        }, index * 30);
-      });
     });
-
-    // Re-bind dynamic interactive card effects
-    bindCardRaycast();
-    bindCardTilt();
   }
 
-  // Filter Buttons
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const filter = btn.getAttribute('data-filter');
-      renderProofs(filter);
+      renderProofs(btn.getAttribute('data-filter'));
     });
   });
 
   renderProofs('all');
 
   // =========================================================================
-  // 3. VIDEO & LIGHTBOX MODAL HANDLERS FOR DAILY PROOFS GRID
+  // 6. ACCESSIBLE LIGHTBOX & VIDEO MODALS
   // =========================================================================
-  const videoModal = document.getElementById('videoModal');
-  const videoIframe = document.getElementById('videoIframe');
-  const videoLocalPlayer = document.getElementById('videoLocalPlayer');
-  const videoTitle = document.getElementById('videoModalTitle');
-  const videoClose = document.getElementById('videoModalClose');
-
   const lightboxModal = document.getElementById('lightboxModal');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxDesc = document.getElementById('lightboxDesc');
   const lightboxTool = document.getElementById('lightboxTool');
-  const lightboxAccuracy = document.getElementById('lightboxAccuracy');
-  const lightboxInstances = document.getElementById('lightboxInstances');
-  const lightboxBatch = document.getElementById('lightboxBatch');
+  const lightboxTask = document.getElementById('lightboxTask');
+  const lightboxDensity = document.getElementById('lightboxDensity');
+  const lightboxEmailBtn = document.getElementById('lightboxEmailBtn');
   const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxWhatsappBtn = document.getElementById('lightboxWhatsappBtn');
 
-  if (proofsGrid) {
-    proofsGrid.addEventListener('click', e => {
-      const mediaWrapper = e.target.closest('.proof-media-wrapper');
-      if (!mediaWrapper) return;
-      e.stopPropagation();
+  const videoModal = document.getElementById('videoModal');
+  const videoModalTitle = document.getElementById('videoModalTitle');
+  const videoModalPlayer = document.getElementById('videoModalPlayer');
+  const videoModalClose = document.getElementById('videoModalClose');
 
-      const itemId = mediaWrapper.getAttribute('data-item-id');
-      const item = DAILY_PROOFS.find(p => p.id === itemId);
-      if (!item) return;
-
-      if (item.type === 'video_local') {
-        if (videoTitle) videoTitle.textContent = item.title;
-        if (videoIframe) {
-          videoIframe.style.display = 'none';
-          videoIframe.src = '';
-        }
-        if (videoLocalPlayer) {
-          videoLocalPlayer.style.display = 'block';
-          videoLocalPlayer.src = item.videoSrc;
-          videoLocalPlayer.currentTime = 0;
-          videoLocalPlayer.play().catch(() => {});
-        }
-        if (videoModal) {
-          videoModal.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        }
-      } else if (item.type === 'video') {
-        if (videoTitle) videoTitle.textContent = item.title;
-        if (videoLocalPlayer) {
-          videoLocalPlayer.pause();
-          videoLocalPlayer.style.display = 'none';
-          videoLocalPlayer.src = '';
-        }
-        if (videoIframe) {
-          videoIframe.style.display = 'block';
-          videoIframe.src = `https://www.youtube.com/embed/${item.videoId}?autoplay=1&rel=0&modestbranding=1`;
-        }
-        if (videoModal) {
-          videoModal.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        }
-      } else {
-        if (lightboxTitle) lightboxTitle.textContent = item.title;
-        if (lightboxImg) {
-          lightboxImg.src = item.imageSrc;
-          lightboxImg.alt = item.title;
-        }
-        if (lightboxTool) lightboxTool.textContent = item.tool;
-        if (lightboxAccuracy) lightboxAccuracy.textContent = item.accuracy;
-        if (lightboxInstances) lightboxInstances.textContent = item.instances;
-        if (lightboxBatch) lightboxBatch.textContent = item.date;
-        
-        if (lightboxWhatsappBtn) {
-          const waMsg = encodeURIComponent(`Hi GrafiGrow, I am inquiring about your verified project: "${item.title}" (${item.tool}). I need similar high-precision annotation.`);
-          lightboxWhatsappBtn.href = `https://wa.me/8801952767958?text=${waMsg}`;
-        }
-
-        if (lightboxModal) {
-          lightboxModal.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        }
-      }
-    });
-  }
-
-  function closeVideoModal() {
-    if (!videoModal) return;
-    videoModal.classList.remove('active');
-    if (videoIframe) {
-      videoIframe.src = '';
-      videoIframe.style.display = 'none';
-    }
-    if (videoLocalPlayer) {
-      videoLocalPlayer.pause();
-      videoLocalPlayer.src = '';
-      videoLocalPlayer.style.display = 'none';
-    }
-    document.body.style.overflow = '';
-  }
-
-  function closeLightboxModal() {
+  function openLightbox(item) {
     if (!lightboxModal) return;
-    lightboxModal.classList.remove('active');
+    if (lightboxTitle) lightboxTitle.textContent = item.title;
+    if (lightboxDesc) lightboxDesc.textContent = item.description;
+    if (lightboxTool) lightboxTool.textContent = item.tool;
+    if (lightboxTask) lightboxTask.textContent = item.task;
+    if (lightboxDensity) lightboxDensity.textContent = item.density;
+    if (lightboxImg) {
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.title;
+    }
+    if (lightboxEmailBtn) {
+      const subject = encodeURIComponent(`Scoped Pilot Inquiry — Similar to: ${item.title}`);
+      lightboxEmailBtn.href = `mailto:grafigrowofficial@gmail.com?subject=${subject}`;
+    }
+    lightboxModal.classList.add('open');
+    lightboxModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (lightboxClose) lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightboxModal) return;
+    lightboxModal.classList.remove('open');
+    lightboxModal.setAttribute('aria-hidden', 'true');
     if (lightboxImg) lightboxImg.src = '';
     document.body.style.overflow = '';
   }
 
-  if (videoClose) videoClose.addEventListener('click', closeVideoModal);
-  if (lightboxClose) lightboxClose.addEventListener('click', closeLightboxModal);
-  if (videoModal) videoModal.addEventListener('click', e => { if (e.target === videoModal) closeVideoModal(); });
-  if (lightboxModal) lightboxModal.addEventListener('click', e => { if (e.target === lightboxModal) closeLightboxModal(); });
+  function openVideoModal(title, videoSrc) {
+    if (!videoModal || !videoModalPlayer) return;
+    if (videoModalTitle) videoModalTitle.textContent = title;
+    videoModalPlayer.src = videoSrc;
+    videoModalPlayer.currentTime = 0;
+    videoModal.classList.add('open');
+    videoModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    videoModalPlayer.play().catch(() => {});
+    if (videoModalClose) videoModalClose.focus();
+  }
 
-  // =========================================================================
-  // 4. TOP PRODUCTION BENCHMARK GALLERY LIGHTBOX (SEPARATE OVERLAY)
-  // =========================================================================
-  const proofGalleryCards = document.querySelectorAll('#proofGalleryGrid .proof-card');
-  const proofLightbox = document.getElementById('proofLightbox');
-  const proofLightboxImg = document.getElementById('proofLightboxImg');
-  const proofLightboxClose = document.getElementById('proofLightboxClose');
-
-  function closeProofLightbox() {
-    if (!proofLightbox) return;
-    proofLightbox.classList.remove('active');
-    if (proofLightboxImg) proofLightboxImg.src = '';
+  function closeVideoModal() {
+    if (!videoModal) return;
+    videoModal.classList.remove('open');
+    videoModal.setAttribute('aria-hidden', 'true');
+    if (videoModalPlayer) {
+      videoModalPlayer.pause();
+      videoModalPlayer.removeAttribute('src');
+      videoModalPlayer.load();
+    }
     document.body.style.overflow = '';
   }
 
-  proofGalleryCards.forEach(card => {
-    card.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const img = card.querySelector('img');
-      if (img && proofLightbox && proofLightboxImg) {
-        proofLightboxImg.src = img.src;
-        proofLightboxImg.alt = img.alt || 'Full-size proof screenshot';
-        proofLightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
-    });
-  });
+  if (proofsGrid) {
+    proofsGrid.addEventListener('click', e => {
+      const btn = e.target.closest('.proof-thumb-btn');
+      if (!btn) return;
+      const id = btn.getAttribute('data-proof-id');
+      const item = PRODUCTION_PROOFS.find(p => p.id === id);
+      if (!item) return;
 
-  if (proofLightboxClose) proofLightboxClose.addEventListener('click', closeProofLightbox);
-  if (proofLightbox) {
-    proofLightbox.addEventListener('click', (e) => {
-      if (e.target === proofLightbox) closeProofLightbox();
+      if (item.type === 'video') {
+        openVideoModal(item.title, item.videoSrc);
+      } else {
+        openLightbox(item);
+      }
     });
   }
 
-  // Global ESC Key Closes Any Active Modal
+  if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+  if (lightboxModal) {
+    lightboxModal.addEventListener('click', e => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+  }
+
+  if (videoModalClose) videoModalClose.addEventListener('click', closeVideoModal);
+  if (videoModal) {
+    videoModal.addEventListener('click', e => {
+      if (e.target === videoModal) closeVideoModal();
+    });
+  }
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      closeLightbox();
       closeVideoModal();
-      closeLightboxModal();
-      closeProofLightbox();
+      setDrawerOpen(false);
     }
   });
 
   // =========================================================================
-  // 5. INTERACTIVE BEFORE & AFTER SEGMENTATION SLIDER
+  // 7. FAQ ACCORDION (PROPERLY MEASURED & ACCESSIBLE!)
   // =========================================================================
-  const comparisonBox = document.getElementById('comparisonBox');
-  const sliderHandle = document.getElementById('sliderHandle');
-  const rawLayer = document.getElementById('rawLayer');
-  const rawInner = document.getElementById('rawInner');
-
-  if (comparisonBox && sliderHandle && rawLayer && rawInner) {
-    let isDragging = false;
-
-    function updateSlider(clientX) {
-      const rect = comparisonBox.getBoundingClientRect();
-      let offsetX = clientX - rect.left;
-      if (offsetX < 0) offsetX = 0;
-      if (offsetX > rect.width) offsetX = rect.width;
-
-      const percentage = (offsetX / rect.width) * 100;
-      sliderHandle.style.left = `${percentage}%`;
-      rawLayer.style.width = `${percentage}%`;
-      rawInner.style.width = `${rect.width}px`;
-    }
-
-    function syncInnerWidth() {
-      const w = comparisonBox.clientWidth || comparisonBox.offsetWidth;
-      if (w > 0) {
-        rawInner.style.width = `${w}px`;
-      }
-    }
-
-    // Keep pixel-perfect inner image width on load, resize & orientation
-    if (window.ResizeObserver) {
-      const ro = new ResizeObserver(() => syncInnerWidth());
-      ro.observe(comparisonBox);
-    } else {
-      window.addEventListener('resize', syncInnerWidth);
-    }
-    syncInnerWidth();
-
-    function onPointerDown(e) {
-      isDragging = true;
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      updateSlider(clientX);
-    }
-
-    function onPointerMove(e) {
-      if (!isDragging) return;
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      if (clientX !== undefined) {
-        if (e.cancelable && e.touches) {
-          e.preventDefault();
-        }
-        updateSlider(clientX);
-      }
-    }
-
-    function onPointerUp() {
-      isDragging = false;
-    }
-
-    comparisonBox.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-
-    comparisonBox.addEventListener('touchstart', onPointerDown, { passive: true });
-    window.addEventListener('touchmove', onPointerMove, { passive: false });
-    window.addEventListener('touchend', onPointerUp);
-  }
-
-  // =========================================================================
-  // 6. OFFICIAL GRAFIGROW COMMERCIAL AD CONTROLLER
-  // =========================================================================
-  const adVideo = document.getElementById('grafiGrowAdVideo');
-  const adVideoWrapper = document.getElementById('adVideoWrapper');
-  const adPlayOrbBtn = document.getElementById('adPlayOrbBtn');
-
-  function toggleAdPlayback() {
-    if (!adVideo) return;
-    if (adVideo.paused) {
-      adVideo.play().then(() => {
-        adVideo.controls = true;
-        if (adVideoWrapper) adVideoWrapper.classList.add('playing');
-      }).catch(err => {
-        console.warn('Playback error:', err);
-      });
-    } else {
-      adVideo.pause();
-      adVideo.controls = false;
-      if (adVideoWrapper) adVideoWrapper.classList.remove('playing');
-    }
-  }
-
-  if (adPlayOrbBtn) {
-    adPlayOrbBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleAdPlayback();
-    });
-  }
-
-  if (adVideo) {
-    adVideo.addEventListener('click', () => {
-      toggleAdPlayback();
-    });
-    adVideo.addEventListener('play', () => {
-      adVideo.controls = true;
-      if (adVideoWrapper) adVideoWrapper.classList.add('playing');
-    });
-    adVideo.addEventListener('pause', () => {
-      adVideo.controls = false;
-      if (adVideoWrapper) adVideoWrapper.classList.remove('playing');
-    });
-    adVideo.addEventListener('ended', () => {
-      adVideo.controls = false;
-      if (adVideoWrapper) adVideoWrapper.classList.remove('playing');
-    });
-  }
-
-  // =========================================================================
-  // 7. CARD RAYCAST MOUSE LIGHTING & 3D TILT
-  // =========================================================================
-  function bindCardRaycast() {
-    const cards = document.querySelectorAll('.proof-card, .metric-card, .cap-card, .checklist-card');
-    cards.forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-      });
-    });
-  }
-
-  function bindCardTilt() {
-    const tiltCards = document.querySelectorAll('.proof-card, .cap-card');
-    tiltCards.forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(1000px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
-      });
-    });
-  }
-
-  bindCardRaycast();
-  bindCardTilt();
-
-  // =========================================================================
-  // 8. FAQ ACCORDION
-  // =========================================================================
-  const faqItems = document.querySelectorAll('.faq-item');
+  const faqItems = document.querySelectorAll('#faqList .faq-item');
   faqItems.forEach(item => {
-    const question = item.querySelector('.faq-question');
-    if (question) {
-      question.addEventListener('click', () => {
-        const isOpen = item.classList.contains('active');
-        faqItems.forEach(f => f.classList.remove('active'));
-        if (!isOpen) {
-          item.classList.add('active');
-        }
+    const trigger = item.querySelector('.faq-trigger');
+    const panel = item.querySelector('.faq-panel');
+    if (!trigger || !panel) return;
+
+    trigger.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+
+      // Close others for clean readability
+      faqItems.forEach(other => {
+        other.classList.remove('open');
+        const otherTrigger = other.querySelector('.faq-trigger');
+        const otherPanel = other.querySelector('.faq-panel');
+        if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+        if (otherPanel) otherPanel.style.maxHeight = '0px';
       });
-    }
+
+      if (!isOpen) {
+        item.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+      }
+    });
+  });
+
+  // Keep open FAQ panel height accurate on resize
+  window.addEventListener('resize', () => {
+    faqItems.forEach(item => {
+      if (item.classList.contains('open')) {
+        const panel = item.querySelector('.faq-panel');
+        if (panel) panel.style.maxHeight = `${panel.scrollHeight}px`;
+      }
+    });
   });
 
   // =========================================================================
-  // 9. SCROLL REVEAL OBSERVER
+  // 8. CLEAN SCROLL REVEAL (NO TRANSFORM CONFLICTS)
   // =========================================================================
-  const revealElements = document.querySelectorAll('.reveal');
+  const fadeEls = document.querySelectorAll('.fade-up');
   if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries, obs) => {
+    const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+          entry.target.classList.add('is-visible');
           obs.unobserve(entry.target);
         }
       });
-    }, {
-      rootMargin: '0px 0px -50px 0px',
-      threshold: 0.1
-    });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+    fadeEls.forEach(el => observer.observe(el));
   } else {
-    revealElements.forEach(el => el.classList.add('visible'));
+    fadeEls.forEach(el => el.classList.add('is-visible'));
   }
 
 });
